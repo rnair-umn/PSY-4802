@@ -11,9 +11,20 @@ full_data <- read_excel("/Users/rohannair/Projects/PSY 4802/Final/OASIS_2.xlsx")
 ```{r}
 colnames(full_data)[1] <- "subject_id"
 colnames(full_data)[2] <- "mri_id"
-colnames(full_data)[11] <- "mini_mental"
+colnames(full_data)[3] <- "group"
+colnames(full_data)[4] <- "visit"
+colnames(full_data)[5] <- "delay"
+colnames(full_data)[6] <- "sex"
+colnames(full_data)[7] <- "hand"
+colnames(full_data)[8] <- "age"
+colnames(full_data)[9] <- "educ"
+colnames(full_data)[10] <- "ses"
+colnames(full_data)[11] <- "mmse"
+colnames(full_data)[12] <- "cdr"
 colnames(full_data)[13] <- "skull_volume"
 colnames(full_data)[14] <- "brain_volume"
+colnames(full_data)[15] <- "asf"
+colnames(full_data)
 ```
 
 ```{r}
