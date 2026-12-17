@@ -6,57 +6,95 @@ output: html_document
 ---
 1. Load the spotify dataset (available in github repository).
 ```{r}
+library(tidyverse)
+library(RColorBrewer)
+library(viridis)
 
+spotify <- read_csv("../Data/spotifyDat Fall26.csv")
 ```
 
 2. Create a bar graph of the artist column (Hint: use theme(axis.text.x = element_text(angle = 90)) to rotate the x axis).
-```{r}
-
+```{r, fig.width=20, fig.height=7}
+ggplot(spotify, aes(artist)) +
+  geom_bar() +
+  theme_classic() +
+  theme(axis.text.x = element_text(angle = 90))
 ```
 
 3. Add genre as a third variable in your graph.
-```{r}
+```{r, fig.width=20, fig.height=9}
+graph_3 <- ggplot(spotify, aes(artist, fill = genre)) +
+  geom_bar() +
+  theme_classic() +
+  theme(axis.text.x = element_text(angle = 90))
 
+graph_3
 ```
 
 4. Use color brewer to add color to your graph in 3. 
-```{r}
-
+```{r, fig.width=20, fig.height=9}
+graph_3 +
+  scale_fill_brewer(palette = "Set3")
 ```
 
 5. Place the legend for the graph you made in 3 on the bottom of the graph. 
-```{r}
-
+```{r, fig.width=20, fig.height=10}
+graph_3 +
+  theme(legend.position = "bottom")
 ```
 
 As you probably recognized, the graph you made is really hard to read.
 
 6. Separate the genre column into multiple columns (e.g. so each genre listed is in a unique column)
 ```{r}
+spotify_separated <- spotify %>%
+  filter(genre != "set()") %>%
+  separate(genre,
+           into = c("genre_1", "genre_2", "genre_3", "genre_4"),
+           sep = ", ",
+           fill = "right")
 
+head(spotify_separated)
 ```
 
 7. Use these genre columns to create a dataset in long format. 
 ```{r}
+spotify_long <- spotify_separated %>%
+  pivot_longer(cols = c("genre_1", "genre_2", "genre_3", "genre_4"),
+               names_to = "genre_number",
+               values_to = "genre_single",
+               values_drop_na = TRUE)
 
+head(spotify_long)
 ```
 
 8.use facet wrap to make graphs of artist by genre 
-```{r}
-
+```{r, fig.width=22, fig.height=14}
+ggplot(spotify_long, aes(artist)) +
+  geom_bar() +
+  facet_wrap(~ genre_single, scales = "free_x") +
+  theme_classic() +
+  theme(axis.text.x = element_text(angle = 90))
 ```
 
 9. Create a graph that includes the variables tempo and dancability. 
 ```{r}
-
+ggplot(spotify, aes(tempo, danceability)) +
+  geom_point() +
+  theme_classic()
 ```
 
 10. Add popularity as a third variable. 
 ```{r}
+graph_10 <- ggplot(spotify, aes(tempo, danceability, color = popularity)) +
+  geom_point() +
+  theme_classic()
 
+graph_10
 ```
 
 11. Use viridis as a color in your graph from #10
 ```{r}
-
+graph_10 +
+  scale_color_viridis(discrete = FALSE, option = "magma")
 ```

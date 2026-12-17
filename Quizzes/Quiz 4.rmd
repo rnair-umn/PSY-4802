@@ -1,0 +1,148 @@
+---
+title: "Quiz 4"
+author: "Amanda Mae Woodward"
+date: "2026-11-24"
+output: html_document
+---
+
+Instructions: Fix the code below so that all code runs and you can knit your file. 
+```{r}
+library(palmerpenguins)
+library(viridis)
+library(modeest)
+```
+
+1. 
+```{r}
+ggplot(penguins, aes(bill_length_mm, bill_depth_mm, color=island))+geom_point()+scale_color_viridis(option="mako", discrete=TRUE)+theme(legend.position="top")
+```
+The column names were wrong. In the penguins data they are bill_length_mm and bill_depth_mm. The points are colored with color = island, so the scale has to be scale_color_viridis(). scale_fill_viridis() only changes fill, so it would do nothing to these points. discrete = TRUE is right because island is a category.
+
+2. load the penguins data set from R and create a scatter plot with a regression line that includes the variables sex and bill length and change the shape of each data point. 2. note: you all should have access to spotify data from a prior assignment.
+```{r}
+ggplot(penguins, aes(bill_depth_mm, bill_length_mm, color = sex))+geom_point(shape = 4)+
+  geom_smooth(method = "lm")
+```
+geom_point(data_point = 4) is not an option. The option that changes the shape of the points is shape, so it is geom_point(shape = 4). geom_smooth() was given the data and aes() a second time, and lm = TRUE is not an argument. The regression line is requested with method = "lm". Because color = sex is in aes(), there is one line for each sex. The line “2. note: you all should have access to spotify data…” was typed inside the code chunk, so R tried to run it as code. I moved it out of the chunk.
+
+3.
+```{r}
+library(tidyverse)
+spotifyDat <- read_csv("../Data/spotifyDat Fall26.csv")
+
+spotifyDatWide <- pivot_wider(spotifyDat, id_cols = c("artist"), names_from="song", values_from="song") 
+
+```
+pivot_wider() is part of tidyr, which is loaded with tidyverse. The original only loaded readr, so R could not find pivot_wider(). My spotify file is in the Data folder of my project, so the path is "../Data/spotifyDat Fall26.csv"
+
+4. 
+```{r, fig.width=20, fig.height=7}
+ggplot(spotifyDat, aes(as.factor(artist), fill = as.factor(artist)))+ geom_bar(color= "black")+ theme(axis.text.x = element_text(angle = 90, size = 4), legend.position = "none")+ labs(x= "Artist", y= "Number of Songs", title= "Artist's Number of Songs")
+```
+The data frame is called spotify_dat (the object I made in question 3). spotifyDat_Fall26 does not exist, which caused the error. I fixed the typo “Artsist’s” in the title. I added theme(legend.position = "none") so that the legend didn't cover the graph. The bars are still colored by artist, and the artist names are on the x-axis.I made the figure wider with the chunk options fig.width and fig.height so the artist names have room.
+
+5.
+
+```{r}
+ggplot(spotifyDat, aes(popularity, tempo, color = danceability)) + geom_point() + scale_color_viridis(discrete = FALSE)
+```
+A point is colored by its color, not its fill (the default point shape has no inside to fill). So I changed fill = danceability to color = danceability, and scale_fill_viridis() to scale_color_viridis() so the scale matches. Danceability is a number, so I added discrete = FALSE.
+
+6. Makes new column in mtcars dataset that distinguishes if a car is fuel efficient or not
+```{r}
+data(mtcars)
+
+mtcars$fuel_efficient <- NA
+
+for (i in 1:nrow(mtcars)) {
+  if (mtcars$mpg[i] > 20) {
+    mtcars$fuel_efficient[i] <- "Yes"
+  } else {
+    mtcars$fuel_efficient[i] <- "No"
+  }
+}
+
+head(mtcars)
+```
+The sentence “Makes new column in mtcars…” was inside the code chunk, so R tried to run it. I moved it out of the chunk. view() opens a viewer window and doesn’t work when knitting, so I replaced it with head(). The for loop went through the columns of mtcars (for (car in mtcars)), but I need to go through the rows. I used for (i in 1:nrow(mtcars)) and mtcars$mpg[i] to look at one car at a time.The if was missing its closing } before the else, and mtcars$fuel_efficient = "No" was missing the [i], so it would have filled the entire column. I made the empty column first (<- NA) so the loop has somewhere to put each answer, then printed the new column with head() because the original print() used a different spelling (fuelefficient).
+
+7.create a facet wrap graph to generate a scatterplot of mpg and hp based on the number of cylinders a car has
+```{r}
+ggplot(mtcars,aes(mpg, hp, color = as.factor(cyl))) + geom_point() + theme_minimal() + facet_wrap(~cyl) 
+```
+The instructions say to split by the number of cylinders, but the code used gear. I changed it to cyl. aes(mpg, hp, color, (gear)) had stray commas and parentheses. The correct form is aes(mpg, hp, color = as.factor(cyl)). as.factor() makes cylinders count as categories, so the colors are separate instead of a gradient. facet_wrap() needs the ~ in front of the variable, so it is facet_wrap(~cyl). I removed the stray (mtcars) line.
+
+8.
+```{r}
+ggplot(mtcars, aes(mpg, hp))+geom_bar(stat = "identity")
+```
+The chunk was missing the {r}, so R treated it as plain text, not code. geom_bar() counts rows by itself and only wants an x variable. When I also give it a y variable (hp) it stops with an error. To make the bar height equal the hp value, I added stat = "identity".
+
+9. scenario: Change the column names of the sleep dataset.
+```{r}
+data(sleep)
+colnames(sleep) <- c("extra_sleep", "group", "id")
+colnames(sleep)
+```
+colnames(sleep)[,1] has an extra comma. colnames() gives a single list of names, not a table with rows and columns, so you pick a position with just [1], but I changed all three names at once by assigning a vector of new names to colnames(sleep).
+
+10. Create a bar graph seperated and fully colored in by gender
+```{r}
+ggplot(starwars, aes(eye_color, fill=gender))+geom_bar()+theme(axis.text.x = element_text(angle = 90))+facet_wrap(~gender)
+```
+“Colored in” a bar means fill. color only changes the outline of the bars, so I changed color = gender to fill = gender. facet_wrap() needs the ~ before the variable, so it is facet_wrap(~gender). This gives one graph for each gender.
+
+11.
+```{r}
+starwars %>% summarize(meanMass = mean(mass, na.rm = TRUE), medianMass = median(mass, na.rm = TRUE), modeMass = mfv(mass, na.rm = TRUE))
+```
+To make my own named columns of statistics I used summarize() instead of summary(). The code had a missing comma and an extra ). median(Mass) also used a capital M, but the column is mass. mode() in R does not find the statistical mode (it tells you the type of an object) so I used mfv() instead. mass has missing values, so mean() and median() would return NA so I added na.rm = TRUE.
+
+12.
+```{r}
+ggplot(starwars, aes(x = height, y = mass, color = species)) +
+  geom_point() +
+  scale_color_viridis(discrete = TRUE, option = "magma", name = "species")
+```
+The chunk opening line was typed twice, so I deleted the extra one. The points are colored with color = species, so the scale is scale_color_viridis(), not scale_fill_viridis(). option = "floral," is not a viridis option (and has a comma inside the quotes). The options are names like “magma”, “inferno”, “plasma”, “cividis” and “mako”, so I used “magma”. I removed the extra space in name = "species ".
+
+13. Create and save a function that divides all numbers in a column by 10. Test it on the starwars mass column.
+```{r}
+divByTen<- function(number){number/10}
+starwars$mass_div_10 <- divByTen(starwars$mass)
+head(starwars %>% select(name, mass, mass_div_10))
+```
+starwars$mass <- div_by_ten saved the function itself into the column, not the result of using the function. To use a function I have to give it an input, div_by_ten(starwars$mass). I saved the result in a new column, mass_div_10, so the original mass column stays unchanged for question 14. I tested it with head() so it only shows the first few values, and compared it to the original mass column.
+
+14.
+```{r}
+avgmass <- mean(starwars$mass, na.rm = TRUE)
+avgmass
+```
+I added na.rm = TRUE to remove the missing values when calculating the average.
+
+15.
+```{r}
+ggplot(diamonds, aes(price, fill= cut))+ geom_histogram()
+
+```
+The data set is called diamonds, not diamond. geom_point() needs both an x and a y variable, but the code only has price. Since fill = cut is already in the code, and fill colors bars, I used geom_histogram(), which only needs an x variable and counts how many diamonds fall in each price range.
+
+16.
+```{r}
+a1 <- aov(price ~ cut * color, data = diamonds)
+summary(a1)
+```
+The notes use aov(). The outcome goes on the left of ~, and the predictors go on the right. price is the number, so it goes on the left, and cut and color are the categories on the right. An x is not how R writes an interaction. It uses *.
+
+17.
+```{r}
+ChickWeightWide <- ChickWeight |> pivot_wider(id_cols=c("Chick", "Diet"), names_from = "Time", values_from = "weight", names_prefix = "Day")
+```
+ChickWeightLong was never created, so R couldn’t find it. ChickWeight is already in long format (one row per chick per day), so I used it directly. pivot_wider() uses names_from and values_from instead. I used names_from = "Time" (the old values become the new column names) and values_from = "weight" (the numbers that fill the cells). The column is called weight, not Weight.
+
+18.
+```{r}
+billboard |> separate(date.entered, into=c("year", "month", "day"), sep="-")
+```
+seperate is misspelled. The function is separate(). The dates in date.entered look like 2000-02-26, with hyphens, so the separator is sep = "-". The original used an underscore, which isn’t in the dates, so nothing would split.

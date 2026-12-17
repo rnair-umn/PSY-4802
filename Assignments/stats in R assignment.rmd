@@ -6,11 +6,71 @@ output: html_document
 ---
 
 1. Open the diamonds dataset from ggplot2.   
+```{r}
+library(tidyverse)
+
+data(diamonds)
+head(diamonds)
+```
+
 2. Run a correlation between the x and y variables. What do you notice? 
+```{r}
+cor(diamonds$x, diamonds$y)
+cor.test(diamonds$x, diamonds$y)
+```
+`x` and `y` are very strongly and positively correlated (r = .97, p < .001).
+
 3. What is the correlation between price and carat?
+```{r}
+cor(diamonds$price, diamonds$carat)
+cor.test(diamonds$price, diamonds$carat)
+```
+r=.92
+
 4. Create a linear model predicting price from table. What is the coefficient for table? 
+```{r}
+lm_table <- lm(price ~ table, data = diamonds)
+summary(lm_table)
+```
+The coefficient for `table` is 226.98
+
 5. Run a regression and an Anova predicting price from color. What do you notice about the two types of output? 
+```{r}
+library(car)
+
+lm_color <- lm(price ~ color, data = diamonds)
+summary(lm_color)
+
+Anova(lm_color)
+```
+The regression output has one row for each part of `color`, each with its own estimate and t-test. The ANOVA output has only one row for `color`. It gives a single overall test of whether price differs across the colors
+
 6. Run a t test to determine if "D" color diamonds are more expensive than "E" color diamonds. 
+```{r}
+d_e_diamonds <- diamonds %>%
+  filter(color == "D" | color == "E")
+
+t.test(price ~ color, data = d_e_diamonds, alternative = "greater")
+```
+D diamonds are more expensive than E diamonds and the one-tailed T-test 
+
 7. Open the warpbreaks dataset. What test would you use to determine the correlation between wool type and breaks?
+```{r}
+data(warpbreaks)
+head(warpbreaks)
+```
+I would use a biserial correlation. `wool` has only two values (A and B), so it is binary, and `breaks` is a continuous variable.
+
 8. What is the correlation between wool type and breaks? 
+```{r}
+library(ltm)
+
+biserial.cor(warpbreaks$breaks, warpbreaks$wool, level = 1)
+```
+about .22
+
 9. A student has a 35 question, multiple choice test. Each question has 4 choices. If they answered 17 questions correctly, did their responses differ from chance?  
+```{r}
+binom.test(17, 35, .25)
+```
+Yes. The student got about 49%, compared to 25% expected by guessing.

@@ -1,0 +1,92 @@
+---
+title: "graphing part 2"
+author: "Amanda Mae Woodward"
+date: "2026-11-03"
+output: html_document
+---
+
+1. Open the starwars dataset (located in tidyverse)
+```{r}
+library(tidyverse)
+data(starwars)
+```
+
+
+2. Create a scatter plot of character's height and mass. 
+```{r}
+ggplot(starwars, aes(x = height, y = mass)) + geom_point()
+```
+
+
+2a. Change the color and shape of the points in your scatter plot.
+```{r}
+ggplot(starwars, aes(x = height, y = mass)) +
+  geom_point(shape = 17, color = "darkgreen")
+```
+
+
+3. Add Homeworld as a third variable to your scatterplot. 
+```{r}
+ggplot(starwars, aes(x = height, y = mass, color = homeworld)) +
+  geom_point()
+```
+
+
+3a. What do you notice about the graph? (e.g. describe what you see)
+The graph is pretty hard to read because there are 48 different homeworlds. The points are mostly concentrated at the bottom of the graph because of an outlier.
+
+
+4. Make a boxplot of height. 
+```{r}
+ggplot(starwars, aes(x = species, y = height)) +
+  geom_boxplot()
+```
+
+
+5. Make a boxplot of height for each species present in the data. 
+```{r}
+ggplot(starwars, aes(x = species, y = height)) +
+  geom_boxplot()
+```
+
+
+5a. change the appearance of your graph in at least 3 ways. 
+```{r}
+ggplot(starwars, aes(x = species, y = height)) +
+  geom_boxplot(fill = "aquamarine", color = "black") +
+  theme_classic() +
+  labs(x = "Species",
+       y = "Height (cm)",
+       title = "Height of Star Wars Characters by Species") +
+  theme(axis.text.x = element_text(angle = 90))
+```
+
+
+6. Using any variables in the starwars dataset, create a graph that uses a color palette from viridis.
+```{r}
+ggplot(starwars, aes(x = eye_color, fill = gender)) +
+  geom_bar() +
+  scale_fill_viridis(discrete = TRUE, option = "viridis") +
+  theme_classic() +
+  theme(axis.text.x = element_text(angle = 90))
+```
+
+
+7.Using any variables in the starwars dataset, create a graph that uses a color palette from RColorBrewer.
+```{r}
+library(RColorBrewer)
+
+ggplot(starwars, aes(x = sex, y = height, fill = sex)) +
+  geom_boxplot() +
+  scale_fill_brewer(palette = "Set2") +
+  theme(legend.position = "none")
+```
+
+
+8. Using any variables in the starwars dataset, create a graph using facet_wrap
+```{r}
+ggplot(starwars, aes(x = height)) +
+  geom_histogram() +
+  facet_wrap(~gender)
+```
+

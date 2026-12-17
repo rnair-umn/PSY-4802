@@ -7,6 +7,7 @@ output: html_document
 1. open the starwars dataset in tidyverse
 ```{r}
 library(tidyverse)
+library(jtools)
 data(starwars)
 ```
 
@@ -37,41 +38,90 @@ eye_color_fill <- c(
   "dark" = "#9e6b4a"
 )
 
-ggplot(starwars, aes(y = eye_color, fill = eye_color)) + 
-  geom_bar() + 
-  theme_apa(remove.x.gridlines = FALSE, legend.pos = "none") + 
+ggplot(starwars, aes(y = eye_color, fill = eye_color)) +
+  geom_bar() +
+  theme_apa(remove.x.gridlines = FALSE, legend.pos = "none") +
   labs(y = "Eye Color", x = "Frequency") +
-  scale_fill_manual(values = eye_color_fill) 
+  scale_fill_manual(values = eye_color_fill)
 ```
 I tried to match the bar color to the eye color by looking up hex codes for characters. I used unique() to get all the possible eye colors, then put them in a vector before assigning hex codes.
 
 4. Create a graph displaying information about character's height in each homeworld. 
 ```{r}
+homeworld_height <- starwars %>%
+  group_by(homeworld) %>%
+  summarise(mean_height = mean(height, na.rm = TRUE),
+            n_characters = n()) %>%
+  drop_na(homeworld, mean_height)
 
+head(homeworld_height)
+
+ggplot(homeworld_height, aes(x = homeworld, y = mean_height)) +
+  geom_bar(stat = "identity")
 ```
 
 5. Customize your graph to make it more presentable. Consider color, backgrounds, axes, etc.
 ```{r}
-
+ggplot(homeworld_height,
+       aes(x = reorder(homeworld, mean_height),
+           y = mean_height,
+           fill = mean_height)) +
+  geom_bar(stat = "identity") +
+  scale_fill_viridis(discrete = FALSE, name = "Mean height (cm)") +
+  theme_classic() +
+  labs(x = "Homeworld",
+       y = "Mean height (cm)",
+       title = "Average Character Height by Homeworld") +
+  theme(axis.text.x = element_text(angle = 90, size = 8),
+        plot.title = element_text(face = "bold"))
 ```
 
 6. Create a graph of character's height by mass. 
 ```{r}
+height_mass <- starwars %>%
+  drop_na(height, mass)
 
+nrow(starwars)
+nrow(height_mass)
+
+ggplot(height_mass, aes(x = mass, y = height)) +
+  geom_point()
 ```
 
 7.Customize your graph to make it more presentable. Consider color, backgrounds, axes, etc.
 ```{r}
-
+ggplot(height_mass, aes(x = mass, y = height)) +
+  geom_point(color = "steelblue", size = 2.5, alpha = 0.7) +
+  theme_classic() +
+  labs(x = "Mass (kg)",
+       y = "Height (cm)",
+       title = "Height and Mass of Star Wars Characters") +
+  theme(plot.title = element_text(face = "bold"))
 ```
 
 8. Add gender as a third variable to your graph of height by mass. 
 ```{r}
+height_mass_gender <- height_mass %>%
+  drop_na(gender)
 
+ggplot(height_mass_gender, aes(x = mass, y = height, color = gender)) +
+  geom_point()
 ```
 
 9. Customize your graph to make it more presentable. Consider color, backgrounds, axes, etc.
 ```{r}
-
+ggplot(height_mass_gender, aes(x = mass, y = height, color = gender)) +
+  geom_point(size = 2.5, alpha = 0.7) +
+  scale_color_manual(values = c("feminine" = "Pink",
+                                "masculine" = "Blue"),
+                     labels = c("feminine" = "Feminine",
+                                "masculine" = "Masculine"),
+                     name = "Gender") +
+  theme_classic() +
+  labs(x = "Mass (kg)",
+       y = "Height (cm)",
+       title = "Height and Mass of Star Wars Characters by Gender") +
+  theme(legend.position = "bottom",
+        plot.title = element_text(face = "bold"))
 ```
 
